@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CloudForge AI Register Test</title>
+</head>
+<body>
+
+    <h2>CloudForge AI - Register Test</h2>
+
+    <form id="registerForm">
+
+        <input type="text" id="name"
+               placeholder="Enter Name" required>
+        <br><br>
+
+        <input type="email" id="email"
+               placeholder="Enter Email" required>
+        <br><br>
+
+        <input type="password" id="password"
+               placeholder="Enter Password" required>
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <h3 id="result"></h3>
+
+    <script>
+        document.getElementById("registerForm")
+        .addEventListener("submit", async function(e) {
+
+            e.preventDefault();
+
+            const user = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            };
+
+            try {
+                const response = await fetch(
+                    "http://localhost:8080/api/auth/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(user)
+                    }
+                );
+
+                const data = await response.text();
+
+                document.getElementById("result").innerText =
+                    "Status: " + response.status + " | " + data;
+
+            } catch (error) {
+                document.getElementById("result").innerText =
+                    "Error: " + error.message;
+            }
+        });
+    </script>
+
+</body>
+</html>
