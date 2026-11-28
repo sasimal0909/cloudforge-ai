@@ -19,7 +19,7 @@ services:
       - "8080:8080"
     environment:
       DB_USERNAME: root
-      DB_PASSWORD: root123
+      DB_PASSWORD: ${DB_PASSWORD}
       SPRING_DATASOURCE_URL: jdbc:mariadb://database:3306/cloudforge_ai
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
@@ -31,7 +31,7 @@ services:
     container_name: cloudforge-database
     restart: unless-stopped
     environment:
-      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
       MARIADB_DATABASE: cloudforge_ai
     ports:
       - "3307:3306"
