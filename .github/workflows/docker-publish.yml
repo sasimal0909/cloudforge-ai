@@ -51,6 +51,18 @@ jobs:
           push: true
           tags: ghcr.io/${{ steps.image.outputs.owner }}/cloudforge-frontend:latest
 
+      - name: Debug GitHub OIDC Claims
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+            const payload = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+            console.log('Issuer:', payload.iss);
+            console.log('Audience:', payload.aud);
+            console.log('Subject:', payload.sub);
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
