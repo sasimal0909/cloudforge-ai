@@ -1,13 +1,27 @@
+
 import { useEffect, useState } from "react";
 import {
-  Activity, CheckCircle2, XCircle, Clock, RefreshCw, Search, Eye,
-  Terminal, Workflow, CalendarDays, ArrowLeft,
+  Activity,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  RefreshCw,
+  Search,
+  Eye,
+  Terminal,
+  Workflow,
+  CalendarDays,
+  ArrowLeft,
+  LayoutDashboard,
+  Menu,
+  X,
+  Zap,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 /* ------------------------------------------------------------------ */
-/*  Styles (self-contained: works even if other CSS files interfere)   */
+/* Styles                                                              */
 /* ------------------------------------------------------------------ */
 
 const CSS = `
@@ -23,33 +37,42 @@ body{display:block!important;margin:0!important;padding:0!important;place-items:
 @keyframes cfe-spin{to{transform:rotate(360deg)}}
 .cfe .spin{animation:cfe-spin 1s linear infinite}
 
-/* Tones */
 .cfe .tone-violet{background:#f5f3ff;color:#7c3aed}
 .cfe .tone-emerald{background:#ecfdf5;color:#059669}
 .cfe .tone-red{background:#fef2f2;color:#dc2626}
 .cfe .tone-blue{background:#eff6ff;color:#2563eb}
 
 /* Sidebar */
-.cfe .side{position:fixed;left:0;top:0;z-index:20;display:none;width:256px;height:100vh;padding:28px 24px;background:#fff;border-right:1px solid var(--line)}
-.cfe .brand{display:flex;align-items:center;gap:12px;margin-bottom:48px}
-.cfe .brand-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 8px 18px rgba(124,58,237,.3)}
-.cfe .brand h1{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#0f172a}
-.cfe .brand p{font-size:12px;font-weight:500;color:var(--violet)}
-.cfe .side-label{margin-bottom:16px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
-.cfe .nav{display:flex;flex-direction:column;gap:8px}
-.cfe .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:12px;font-size:14px;text-align:left}
-.cfe .nav-link{font-weight:500;color:var(--slate);transition:background .2s}
-.cfe .nav-link:hover{background:#f1f5f9}
-.cfe .nav-active{font-weight:600;color:#6d28d9;background:#f5f3ff}
-.cfe .promo{position:absolute;left:24px;right:24px;bottom:28px;padding:20px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)}
-.cfe .promo b{font-size:14px;font-weight:600}
-.cfe .promo p{margin-top:8px;font-size:12px;line-height:1.6;color:#ede9fe}
+.cfe .side{position:fixed;inset:0 auto 0 0;z-index:30;display:none;flex-direction:column;width:256px;height:100vh;height:100dvh;background:#fff;border-right:1px solid var(--line);box-shadow:4px 0 24px rgba(15,23,42,.025)}
+.cfe .side-logo{display:flex;align-items:center;gap:12px;height:80px;min-height:80px;padding:0 28px;border-bottom:1px solid #f1f5f9}
+.cfe .logo-icon{display:flex;padding:10px;border-radius:14px;color:#fff;background:var(--violet);box-shadow:0 8px 22px rgba(124,58,237,.25)}
+.cfe .logo-text{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.cfe .accent{color:var(--violet)}
+.cfe .side-body{flex:1;padding:28px 16px;overflow-y:auto}
+.cfe .side-label{margin-bottom:16px;padding:0 12px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8}
+.cfe .nav{display:flex;flex-direction:column}
+.cfe .nav-item{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:14px 16px;border-radius:12px;font-size:14px;text-align:left}
+.cfe .nav-link{font-weight:500;color:var(--slate);transition:background .2s,color .2s}
+.cfe .nav-link:hover{background:#f1f5f9;color:var(--violet)}
+.cfe .nav-active{font-weight:700;color:#6d28d9;background:#f5f3ff;box-shadow:inset 3px 0 0 #7c3aed}
+.cfe .mobile-menu-btn{display:none;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;border-radius:11px;color:#6d28d9;background:#f5f3ff}
+.cfe .mobile-close-btn{display:none}
+.cfe .mobile-overlay{display:none}
 
 /* Main */
 .cfe .main{min-height:100vh}
 .cfe .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;height:80px;padding:0 20px;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.cfe .top small{font-size:12px;font-weight:500;color:#94a3b8}
-.cfe .top h2{margin-top:4px;font-size:18px;font-weight:700;color:#0f172a}
+.cfe .top-left{display:flex;align-items:center;gap:12px}
+.cfe .top-title small{display:block;font-size:14px;font-weight:500;color:#94a3b8}
+.cfe .top-title h2{font-size:18px;font-weight:700;color:#0f172a}
+.cfe .top-right{display:flex;align-items:center;gap:12px}
+.cfe .back-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;color:var(--violet);font-size:14px;font-weight:700;white-space:nowrap}
+.cfe .back-btn:hover{background:#f5f3ff}
+.cfe .user{display:flex;align-items:center;gap:12px;padding-left:16px;border-left:1px solid var(--line)}
+.cfe .user-text{display:none;text-align:right}
+.cfe .user-text b{display:block;font-size:14px;color:#1e293b}
+.cfe .user-text small{font-size:12px;color:#94a3b8}
+.cfe .avatar{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;border-radius:12px;color:#6d28d9;background:#ede9fe;border:1px solid #ddd6fe}
 .cfe .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:14px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
 .cfe .btn-primary{padding:10px 16px;color:#fff;background:var(--violet);box-shadow:0 8px 20px rgba(124,58,237,.3)}
 .cfe .btn-primary:hover:not(:disabled){background:var(--violet-d)}
@@ -61,6 +84,7 @@ body{display:block!important;margin:0!important;padding:0!important;place-items:
 
 /* Heading */
 .cfe .heading{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.cfe .heading-actions{display:flex;flex-wrap:wrap;gap:10px}
 .cfe .live{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#6d28d9;background:#f5f3ff;border:1px solid #ede9fe}
 .cfe .heading h1{font-size:30px;font-weight:700;letter-spacing:-.02em;color:#0f172a}
 .cfe .heading p{margin-top:8px;font-size:14px;color:var(--slate)}
@@ -146,13 +170,22 @@ body{display:block!important;margin:0!important;padding:0!important;place-items:
   .cfe .stats{grid-template-columns:repeat(2,1fr)}
   .cfe .card-head{flex-direction:row;align-items:center}
   .cfe .search{max-width:320px}
+  .cfe .user-text{display:block}
 }
 @media (min-width:768px){
   .cfe .heading{flex-direction:row;align-items:center}
 }
 @media (min-width:1024px){
-  .cfe .side{display:block}
+  .cfe .side{display:flex}
   .cfe .main{margin-left:256px}
+  .cfe .mobile-menu-btn,.cfe .mobile-close-btn,.cfe .mobile-overlay{display:none!important}
+}
+@media (max-width:1023px){
+  .cfe .mobile-menu-btn{display:flex}
+  .cfe .side.mobile-open{display:flex;width:280px;max-width:85vw;overflow-y:auto;box-shadow:10px 0 30px rgba(15,23,42,.15)}
+  .cfe .mobile-close-btn{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:10px 12px 0 auto;flex-shrink:0;border-radius:10px;color:#6d28d9;background:#f5f3ff}
+  .cfe .mobile-overlay.show{display:block;position:fixed;inset:0;z-index:25;width:100%;height:100%;background:rgba(15,23,42,.48)}
+  .cfe .top{padding-left:16px;padding-right:16px}
 }
 @media (min-width:1280px){
   .cfe .stats{grid-template-columns:repeat(4,1fr)}
@@ -160,12 +193,16 @@ body{display:block!important;margin:0!important;padding:0!important;place-items:
 `;
 
 /* ------------------------------------------------------------------ */
-/*  Page                                                               */
+/* Page                                                                */
 /* ------------------------------------------------------------------ */
 
 function Executions() {
   const navigate = useNavigate();
+  const user = JSON.parse(
+    localStorage.getItem("cloudforge_user") || "{}"
+  );
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [executions, setExecutions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -178,9 +215,13 @@ function Executions() {
       setError("");
 
       const response = await api.get("/executions");
-      setExecutions(response.data);
+
+      setExecutions(
+        Array.isArray(response.data) ? response.data : []
+      );
     } catch (err) {
       console.error("Execution history error:", err);
+
       setError(
         err.response?.data?.message ||
         "Unable to load execution history."
@@ -195,36 +236,48 @@ function Executions() {
   }, []);
 
   const successful = executions.filter(
-    (item) => item.status === "SUCCESS"
+    (item) => item.status?.toUpperCase() === "SUCCESS"
   ).length;
 
   const failed = executions.filter(
-    (item) => item.status === "FAILED"
+    (item) => item.status?.toUpperCase() === "FAILED"
   ).length;
 
   const running = executions.filter(
-    (item) => item.status === "RUNNING" || item.status === "PENDING"
+    (item) =>
+      item.status?.toUpperCase() === "RUNNING" ||
+      item.status?.toUpperCase() === "PENDING"
   ).length;
 
   const filteredExecutions = executions.filter((item) => {
-    const workflowName = item.workflowName || "";
+    const workflowName =
+      item.workflowName || item.workflow?.name || "";
+
     const status = item.status || "";
 
+    const searchTerm = search.toLowerCase();
+
     return (
-      workflowName.toLowerCase().includes(search.toLowerCase()) ||
-      status.toLowerCase().includes(search.toLowerCase()) ||
-      String(item.id).includes(search)
+      workflowName.toLowerCase().includes(searchTerm) ||
+      status.toLowerCase().includes(searchTerm) ||
+      String(item.id).includes(searchTerm)
     );
   });
 
   const formatDate = (date) => {
     if (!date) return "Not available";
 
-    return new Date(date).toLocaleString();
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not available";
+    }
+
+    return parsedDate.toLocaleString();
   };
 
   const getStatusStyle = (status) => {
-    switch (status) {
+    switch (status?.toUpperCase()) {
       case "SUCCESS":
         return "st-success";
       case "FAILED":
@@ -236,65 +289,118 @@ function Executions() {
     }
   };
 
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
   return (
     <div className="cfe">
       <style>{CSS}</style>
 
       {/* Sidebar */}
-      <aside className="side">
-        <div className="brand">
-          <div className="brand-icon">
-            <Workflow size={23} />
+      {mobileMenuOpen && (
+        <button
+          type="button"
+          className="mobile-overlay show"
+          aria-label="Close navigation menu"
+          onClick={closeMobileMenu}
+        />
+      )}
+
+      <aside className={`side ${mobileMenuOpen ? "mobile-open" : ""}`}>
+        <div className="side-logo">
+          <div className="logo-icon">
+            <Zap size={23} fill="currentColor" />
           </div>
-          <div>
-            <h1>CloudForge</h1>
-            <p>AI WORKSPACE</p>
-          </div>
+          <span className="logo-text">
+            CloudForge<span className="accent"> AI</span>
+          </span>
         </div>
 
-        <p className="side-label">Workspace</p>
+        <button
+          type="button"
+          className="mobile-close-btn"
+          onClick={closeMobileMenu}
+          aria-label="Close navigation menu"
+        >
+          <X size={22} />
+        </button>
 
-        <nav className="nav">
-          <button onClick={() => navigate("/dashboard")} className="nav-item nav-link">
-            <Activity size={19} />
-            Dashboard
-          </button>
+        <div className="side-body">
+          <p className="side-label">Workspace</p>
+          <nav className="nav">
+            <button
+              onClick={() => {
+                closeMobileMenu();
+                navigate("/dashboard");
+              }}
+              className="nav-item nav-link"
+            >
+              <LayoutDashboard size={19} />
+              Dashboard
+            </button>
 
-          <button onClick={() => navigate("/workflows")} className="nav-item nav-link">
-            <Workflow size={19} />
-            Workflows
-          </button>
+            <button
+              onClick={() => {
+                closeMobileMenu();
+                navigate("/workflows");
+              }}
+              className="nav-item nav-link"
+            >
+              <Workflow size={19} />
+              Workflows
+            </button>
 
-          <button className="nav-item nav-active">
-            <Terminal size={19} />
-            Executions
-          </button>
-        </nav>
-
-        <div className="promo">
-          <b>CloudForge AI</b>
-          <p>Automate your workflow. Track every execution.</p>
+            <button
+              onClick={closeMobileMenu}
+              className="nav-item nav-active"
+            >
+              <Activity size={19} />
+              Executions
+            </button>
+          </nav>
         </div>
       </aside>
 
       {/* Main content */}
       <main className="main">
-
-        {/* Topbar */}
         <header className="top">
-          <div>
-            <small>WORKSPACE / PLATFORM</small>
-            <h2>Execution History</h2>
+          <div className="top-left">
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              <Menu size={21} />
+            </button>
+            <button
+              type="button"
+              className="back-btn"
+              onClick={() => navigate("/dashboard")}
+            >
+              <ArrowLeft size={18} />
+              Back
+            </button>
+            <div className="top-title">
+              <small>Workspace /</small>
+              <h2>Executions</h2>
+            </div>
           </div>
 
-          <button onClick={fetchExecutions} disabled={loading} className="btn btn-primary">
-            <RefreshCw size={16} className={loading ? "spin" : ""} />
-            Refresh
-          </button>
+          <div className="top-right">
+            <div className="user">
+              <div className="user-text">
+                <b>{user.name || "User"}</b>
+                <small>{user.email || "CloudForge Account"}</small>
+              </div>
+              <div className="avatar">
+                <Zap size={20} />
+              </div>
+            </div>
+          </div>
         </header>
 
         <div className="page">
-
           {/* Page heading */}
           <section className="heading">
             <div>
@@ -302,27 +408,70 @@ function Executions() {
                 <Activity size={13} />
                 LIVE ACTIVITY
               </div>
+
               <h1>Execution Overview</h1>
-              <p>Monitor and review your workflow execution history.</p>
+
+              <p>
+                Monitor and review your workflow execution history.
+              </p>
             </div>
 
-            <button onClick={() => navigate("/workflows")} className="btn btn-outline">
-              <ArrowLeft size={17} />
-              Back to Workflows
-            </button>
+            <div className="heading-actions">
+              <button
+                onClick={fetchExecutions}
+                disabled={loading}
+                className="btn btn-primary"
+              >
+                <RefreshCw
+                  size={16}
+                  className={loading ? "spin" : ""}
+                />
+                Refresh
+              </button>
+
+              <button
+                onClick={() => navigate("/workflows")}
+                className="btn btn-outline"
+              >
+                <ArrowLeft size={17} />
+                Back to Workflows
+              </button>
+            </div>
           </section>
 
           {/* Statistics */}
           <section className="stats">
-            <StatCard title="Total Executions" value={executions.length} icon={<Activity size={21} />} color="violet" />
-            <StatCard title="Successful" value={successful} icon={<CheckCircle2 size={21} />} color="emerald" />
-            <StatCard title="Failed" value={failed} icon={<XCircle size={21} />} color="red" />
-            <StatCard title="Running / Pending" value={running} icon={<Clock size={21} />} color="blue" />
+            <StatCard
+              title="Total Executions"
+              value={executions.length}
+              icon={<Activity size={21} />}
+              color="violet"
+            />
+
+            <StatCard
+              title="Successful"
+              value={successful}
+              icon={<CheckCircle2 size={21} />}
+              color="emerald"
+            />
+
+            <StatCard
+              title="Failed"
+              value={failed}
+              icon={<XCircle size={21} />}
+              color="red"
+            />
+
+            <StatCard
+              title="Running / Pending"
+              value={running}
+              icon={<Clock size={21} />}
+              color="blue"
+            />
           </section>
 
           {/* Execution table */}
           <section className="card">
-
             <div className="card-head">
               <div>
                 <h2>Recent Executions</h2>
@@ -331,6 +480,7 @@ function Executions() {
 
               <div className="search">
                 <Search size={17} />
+
                 <input
                   type="text"
                   placeholder="Search executions..."
@@ -340,23 +490,35 @@ function Executions() {
               </div>
             </div>
 
-            {error && <div className="error">{error}</div>}
+            {error && (
+              <div className="error">
+                {error}
+              </div>
+            )}
 
             {loading ? (
               <div className="state">
                 <RefreshCw size={30} className="spin" />
-                <p className="msg">Loading execution history...</p>
+                <p className="msg">
+                  Loading execution history...
+                </p>
               </div>
             ) : filteredExecutions.length === 0 ? (
               <div className="state">
                 <div className="empty-icon tone-violet">
                   <Terminal size={29} />
                 </div>
+
                 <h3>No executions found</h3>
+
                 <p className="sub">
                   Execute a workflow to see its execution history here.
                 </p>
-                <button onClick={() => navigate("/workflows")} className="btn btn-primary">
+
+                <button
+                  onClick={() => navigate("/workflows")}
+                  className="btn btn-primary"
+                >
                   Explore Workflows
                 </button>
               </div>
@@ -377,7 +539,9 @@ function Executions() {
                     {filteredExecutions.map((execution) => (
                       <tr key={execution.id}>
                         <td>
-                          <span className="id">#{execution.id}</span>
+                          <span className="id">
+                            #{execution.id}
+                          </span>
                         </td>
 
                         <td>
@@ -385,17 +549,35 @@ function Executions() {
                             <div className="wf-icon tone-violet">
                               <Workflow size={17} />
                             </div>
+
                             <div>
-                              <b>{execution.workflowName || "Unnamed workflow"}</b>
-                              <small>Workflow #{execution.workflowId}</small>
+                              <b>
+                                {execution.workflowName ||
+                                  execution.workflow?.name ||
+                                  "Unnamed workflow"}
+                              </b>
+
+                              <small>
+                                Workflow #{execution.workflowId || execution.workflow?.id || "N/A"}
+                              </small>
                             </div>
                           </div>
                         </td>
 
                         <td>
-                          <span className={`badge ${getStatusStyle(execution.status)}`}>
-                            {execution.status === "SUCCESS" && <CheckCircle2 size={13} />}
-                            {execution.status === "FAILED" && <XCircle size={13} />}
+                          <span
+                            className={`badge ${getStatusStyle(
+                              execution.status
+                            )}`}
+                          >
+                            {execution.status === "SUCCESS" && (
+                              <CheckCircle2 size={13} />
+                            )}
+
+                            {execution.status === "FAILED" && (
+                              <XCircle size={13} />
+                            )}
+
                             {execution.status}
                           </span>
                         </td>
@@ -403,13 +585,19 @@ function Executions() {
                         <td>
                           <div className="date">
                             <CalendarDays size={15} />
-                            {formatDate(execution.createdAt)}
+
+                            {formatDate(
+                              execution.createdAt ||
+                              execution.startedAt
+                            )}
                           </div>
                         </td>
 
                         <td className="r">
                           <button
-                            onClick={() => setSelectedExecution(execution)}
+                            onClick={() =>
+                              setSelectedExecution(execution)
+                            }
                             className="logs-btn"
                           >
                             <Eye size={15} />
@@ -432,16 +620,27 @@ function Executions() {
 
       {/* Execution details modal */}
       {selectedExecution && (
-        <div className="overlay" onClick={() => setSelectedExecution(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-
+        <div
+          className="overlay"
+          onClick={() => setSelectedExecution(null)}
+        >
+          <div
+            className="modal"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
               <div>
                 <small>EXECUTION DETAILS</small>
-                <h2>Execution #{selectedExecution.id}</h2>
+
+                <h2>
+                  Execution #{selectedExecution.id}
+                </h2>
               </div>
 
-              <button onClick={() => setSelectedExecution(null)} className="close">
+              <button
+                onClick={() => setSelectedExecution(null)}
+                className="close"
+              >
                 Close
               </button>
             </div>
@@ -450,19 +649,30 @@ function Executions() {
               <div className="info">
                 <div>
                   <small>Workflow</small>
-                  <p>{selectedExecution.workflowName}</p>
+                  <p>
+                    {selectedExecution.workflowName ||
+                      selectedExecution.workflow?.name ||
+                      "Unnamed workflow"}
+                  </p>
                 </div>
+
                 <div>
                   <small>Status</small>
                   <p>{selectedExecution.status}</p>
                 </div>
+
                 <div>
                   <small>Started At</small>
-                  <p className="sm">{formatDate(selectedExecution.startedAt)}</p>
+                  <p className="sm">
+                    {formatDate(selectedExecution.startedAt)}
+                  </p>
                 </div>
+
                 <div>
                   <small>Completed At</small>
-                  <p className="sm">{formatDate(selectedExecution.completedAt)}</p>
+                  <p className="sm">
+                    {formatDate(selectedExecution.completedAt)}
+                  </p>
                 </div>
               </div>
 
@@ -472,13 +682,19 @@ function Executions() {
                   <h3>Execution Logs</h3>
                 </div>
 
-                <pre>{selectedExecution.executionLog || "No logs available."}</pre>
+                <pre>
+                  {selectedExecution.executionLog ||
+                    "No logs available."}
+                </pre>
               </div>
 
               {selectedExecution.errorMessage && (
                 <div className="err-box">
                   <b>Error Message</b>
-                  <p>{selectedExecution.errorMessage}</p>
+
+                  <p>
+                    {selectedExecution.errorMessage}
+                  </p>
                 </div>
               )}
             </div>
@@ -494,10 +710,14 @@ function StatCard({ title, value, icon, color }) {
     <div className="stat">
       <div className="stat-top">
         <p>{title}</p>
-        <div className={`stat-icon tone-${color}`}>{icon}</div>
+
+        <div className={`stat-icon tone-${color}`}>
+          {icon}
+        </div>
       </div>
 
       <h3>{value}</h3>
+
       <small>Based on your execution history</small>
     </div>
   );

@@ -1,12 +1,26 @@
 
 import { useEffect, useState } from "react";
 import {
-  Zap, LayoutDashboard, Workflow, Activity, CheckCircle2, Clock3, Plus,
-  ArrowUpRight, ArrowRight, Search, Bell, Settings, Sparkles,
-  CircleUserRound, Play, Terminal, CalendarDays, XCircle, Menu, X,
+  Zap,
+  LayoutDashboard,
+  Workflow,
+  Activity,
+  CheckCircle2,
+  Clock3,
+  Plus,
+  ArrowUpRight,
+  ArrowRight,
+  ArrowLeft,
+  Sparkles,
+  XCircle,
+  Terminal,
+  CalendarDays,
+  Play,
+  X,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+
 
 const CSS = `
 body {
@@ -174,56 +188,7 @@ body {
   transform: translateX(3px);
 }
 
-.cfd .nav-soon { color: #94a3b8; }
 .cfd .nav-item .push { margin-left: auto; }
-
-.cfd .soon {
-  margin-left: auto;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  background: #f1f5f9;
-}
-
-.cfd .divider {
-  margin: 28px 0;
-  border-top: 1px solid #f1f5f9;
-}
-
-.cfd .promo {
-  margin: 16px;
-  padding: 20px;
-  border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(135deg,#6d28d9,#1d4ed8);
-}
-
-.cfd .promo h3 {
-  margin-top: 16px;
-  font-weight: 700;
-}
-
-.cfd .promo p {
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #ede9fe;
-}
-
-.cfd .promo button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 16px;
-  padding: 10px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #6d28d9;
-  background: #fff;
-}
 
 /* Main */
 .cfd .main-area { min-height: 100vh; }
@@ -1023,16 +988,6 @@ body {
 }
 `;
 
-function SoonItem({ icon: Icon, label }) {
-  return (
-    <div className="nav-item nav-soon">
-      <Icon size={19} />
-      {label}
-      <span className="soon">Soon</span>
-    </div>
-  );
-}
-
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -1254,75 +1209,50 @@ function Dashboard() {
             Executions
             <ArrowUpRight size={15} className="push" />
           </button>
-
-          <div className="divider" />
-
-          <p className="side-label">Platform</p>
-
-          <SoonItem icon={Sparkles} label="AI Assistant" />
-          <SoonItem icon={Settings} label="Settings" />
-        </div>
-
-        <div className="promo">
-          <Sparkles size={24} />
-          <h3>Build smarter with AI</h3>
-          <p>Discover intelligent workflow automation.</p>
-
-          <button onClick={goWorkflows}>
-            Explore Workflows
-            <ArrowRight size={16} />
-          </button>
         </div>
       </aside>
 
       {/* Main Area */}
       <div className="main-area">
         <header className="top">
-          <div className="top-left">
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              <Menu size={23} />
-            </button>
+  <div className="top-left">
+    <button
+      type="button"
+      className="mobile-menu-btn"
+      onClick={() => setMobileMenuOpen(true)}
+      aria-label="Open menu"
+    >
+      <LayoutDashboard size={21} />
+    </button>
 
-            <div>
-              <p className="crumb">Workspace / Dashboard</p>
-              <h2>Overview</h2>
-            </div>
-          </div>
+    <button
+      type="button"
+      className="link-btn"
+      onClick={() => navigate("/")}
+      style={{ padding: "9px 12px" }}
+    >
+      <ArrowLeft size={18} />
+      Back
+    </button>
 
-          <div className="top-right">
-            <div className="search">
-              <Search size={17} />
-              <span>Search...</span>
-              <kbd>/</kbd>
-            </div>
+    <div>
+      <span className="crumb">Workspace /</span>
+      <h2>Dashboard</h2>
+    </div>
+  </div>
 
-            <button
-              aria-label="Notifications"
-              className="bell"
-              type="button"
-            >
-              <Bell size={20} />
-              <i />
-            </button>
-
-            <div className="user">
-              <div className="user-text">
-                <b>{user.name || "User"}</b>
-                <small>Workspace Member</small>
-              </div>
-
-              <div className="avatar">
-                <CircleUserRound size={24} />
-              </div>
-            </div>
-          </div>
-        </header>
+  <div className="top-right">
+    <div className="user">
+      <div className="user-text">
+        <b>{user.name || "User"}</b>
+        <small>{user.email || "CloudForge Account"}</small>
+      </div>
+      <div className="avatar">
+        <Zap size={20} />
+      </div>
+    </div>
+  </div>
+</header>
 
         <main className="content">
           {/* Welcome */}
@@ -1375,7 +1305,8 @@ function Dashboard() {
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
                         navigate(item.path);
                       }
                     }}
@@ -1604,9 +1535,6 @@ function Dashboard() {
             </button>
           </section>
 
-          <footer className="foot">
-            © {new Date().getFullYear()} CloudForge AI. All rights reserved.
-          </footer>
         </main>
       </div>
     </div>
